@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <title>Frontend Mentor | Conference ticket generator</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@200..900&display=swap');
+    
+    :root {
+      --neutral-0: hsl(0, 0%, 100%);
+      --neutral-300: hsl(252, 6%, 83%);
+      --neutral-500: hsl(245, 15%, 58%);
+      --neutral-700: hsl(245, 19%, 35%);
+      --neutral-800: hsla(245, 19%, 35%, 0.2);
+      --neutral-900: hsl(248, 70%, 10%);
+      --orange-500: hsl(7, 88%, 67%);
+      --orange-700: hsl(7, 71%, 60%);
+    }
+
+    body {
+      background-color: var(--neutral-900);
+      color: var(--neutral-0);
+      font-family: 'Inconsolata', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+      margin: 0;
+      background-image: 
+        url('./assets/images/pattern-squiggly-line-top.svg'),
+        url('./assets/images/pattern-squiggly-line-bottom-desktop.svg'),
+        radial-gradient(circle at 80% 20%, hsla(252, 67%, 51%, 0.15), transparent 40%),
+        radial-gradient(circle at 10% 80%, hsla(252, 62%, 44%, 0.15), transparent 50%);
+      background-repeat: no-repeat;
+      background-position: top right, bottom left, center, center;
+      background-size: auto, auto, cover, cover;
+    }
+
+    main { max-width: 600px; width: 100%; }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      background: linear-gradient(to right, var(--orange-500), var(--neutral-0));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      text-align: center;
+      font-size: clamp(0.5rem, 5vw, 2.7rem);
+      margin: 0;
+    }
+
+    .upload-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      border-radius: 12px;
+      border: 2px dashed var(--neutral-500);
+      background-color: rgba(255, 255, 255, 0.08);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      min-height: 126px;
+      text-align: center;
+    }
+
+    .upload-area:hover, .upload-area:focus {
+      background-color: rgba(255, 255, 255, 0.15);
+      border-color: var(--neutral-300);
+      outline: none;
+    }
+
+    .upload-icon-bg {
+      background: rgba(255,255,255,0.1);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .preview-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--neutral-500);
+      margin-bottom: 12px;
+    }
+    .upload-instructions{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 1.125rem;
+      font-weight: 500;
+      display: block;
+      margin-top: 20px;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--neutral-500);
+      color: var(--neutral-0);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      box-sizing: border-box;
+    }
+
+    input:focus { outline: none; border-color: var(--neutral-300); }
+
+    .error-msg {
+      display: none;
+      color: var(--orange-500);
+      font-size: 12px;
+      margin-top: 8px;
+      align-items: center;
+      gap: 8px;
+    }
+    .show-error + #upload-info {
+  display: none !important;
+}
+.error-msg svg path {
+  stroke: var(--orange-500);
+}
+
+    .show-error { display: flex; }
+    input.input-error { border-color: var(--orange-500); }
+
+    button#generate-btn {
+      background-color: var(--orange-500);
+      color: var(--neutral-900);
+      border: none;
+      width: 100%;
+      padding: 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 18px;
+      margin-top: 24px;
+      cursor: pointer;
+    }
+
+    .btn-text {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--neutral-0);
+      border: none;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Success / Ticket Styles */
+    .success-header { text-align: center; margin-bottom: 40px; }
+    .gradient-text {
+      background: linear-gradient(to right, var(--orange-500), var(--neutral-0));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .highlight-email { color: var(--orange-500); }
+
+    .ticket-wrapper { display: flex; justify-content: center; width: 100%; margin-top: 40px; }
+    .ticket-card {
+      position: relative;
+      width: 600px;
+      height: 280px;
+      background-image: url('pattern-ticket.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      display: flex;
+      padding: 25px;
+      box-sizing: border-box;
+    }
+
+    .ticket-left { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .inner-logo { height: 30px; align-self: flex-start; }
+    .ticket-event-details { color: var(--neutral-500); margin-left: 55px; margin-top: -25px; font-size: 14px; }
+    .ticket-user-details { display: flex; align-items: center; gap: 15px; }
+    .user-avatar { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+    .user-text h3 { margin: 0; font-size: 24px; }
+    .user-github { display: flex; align-items: center; gap: 8px; color: var(--neutral-500); }
+    
+    .ticket-right {
+      position: absolute;
+      right: 15px;
+      top: 0; bottom: 0;
+      width: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ticket-number { transform: rotate(90deg); color: var(--neutral-500); font-size: 1.5rem; letter-spacing: 2px; }
+
+    .attribution { font-size: 11px; text-align: center; margin-top: 40px; }
+
+
+
+/* Mobile Responsive Styles (768px and below) */
+@media (max-width: 768px) {
+  body {
+    padding: 24px 16px;
+    background-size: 150px, 120px, cover, cover;
+  }
+
+  main {
+    max-width: 100%;
+  }
+
+  /* --- Form State Mobile Fixes --- */
+  h1 {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .upload-area {
+    padding: 16px;
+    min-height: 110px;
+  }
+
+  input {
+    padding: 14px;
+    font-size: 16px; 
+  }
+
+  label {
+    font-size: 1rem;
+    margin-top: 16px;
+  }
+
+  button#generate-btn {
+    padding: 14px;
+    font-size: 1rem;
+  }
+
+  /* --- Success State (Ticket) Mobile Fixes --- */
+  .success-header {
+    margin-bottom: 30px;
+  }
+
+  .success-title {
+    font-size: 1.75rem;
+    margin-top: 20px;
+  }
+
+  .success-msg {
+    font-size: 0.1rem;
+    padding: 0 5px;
+  }
+
+  /* The Ticket Scaling */
+  .ticket-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    margin-top: 20px;
+    transform: scale(0.75); 
+    transform-origin: top center;
+    margin-bottom: -70px; 
+  }
+
+  /* Extra small screens */
+  @media (max-width: 450px) {
+    .ticket-wrapper {
+      transform: scale(0.52); /* Slightly smaller for very narrow screens */
+      margin-bottom: -130px;
+    }
+    
+    .success-title {
+      font-size: 1.4rem;
+    }
+  }
+
+  /* Ticket Image Sizing & Layout Fix */
+  .ticket-card {
+  position: relative; /* Needed for the absolute positioned ticket number */
+  width: 600px;
+  height: 200px;
+  padding: 25px;
+  box-sizing: border-box; 
+  display: flex;
+  
+  /* Background Logic */
+  background-image: url('assets/images/pattern-ticket.svg'); 
+  background-size: 100% 100%; /* MATCH the 600x280 container perfectly */
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.ticket-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 60px; /* Important: Prevents text from overlapping the right notch */
+  height: 80%;
+}
+}
+  </style>
+</head>
+<body>
+  <main id="main-content">
+    <header>
+      <img src="assets/images/logo-full.svg" alt="logo">
+      <div class="header-text">
+        <h1>Your Journey to Coding Conf <br>2025 Starts Here!</h1>
+        <p style="text-align:center; color:var(--neutral-500);">Secure your spot at next year's biggest coding conference.</p>
+      </div>
+    </header>
+
+    <section id="form-section">
+      <h3>Upload Avatar</h3>
+      <div class="upload-area" id="drop-zone" tabindex="0">
+        <div id="upload-default">
+          <div class="upload-icon-bg"><img src="assets/images/icon-upload.svg" alt="upload"></div>
+          <p>Drag and drop or click to upload</p>
+        </div>
+        <div id="upload-preview" style="display: none;">
+          <img id="avatar-preview" src="" alt="Avatar Preview" class="preview-thumb">
+          <div class="preview-actions">
+            <button type="button" id="remove-btn" class="btn-text">Remove image</button>
+            <button type="button" id="change-btn" class="btn-text">Change image</button>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept="image/png, image/jpeg" style="display: none;">
+      </div>
+
+      <div class="upload-instructions" id="upload-info" style="margin-top: 10px;">
+        <img src="assets/images/icon-info.svg" alt="info">
+        <p style="margin:0; font-size: 12px; color: var(--neutral-500);">Upload your photo (JPG or PNG, max size: 500KB).</p>
+      </div>
+      <span class="error-msg error-file">
+        <svg width="16" height="16" fill="none"><path stroke="currentColor" d="M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8Z"/><path fill="currentColor" d="M8 10.5V7.6M8 5.6v-.1"/></svg>
+        Please upload a photo.
+      </span>
+
+      <form id="ticket-form" novalidate>
+        <label for="full-name">Full Name</label>
+        <input type="text" id="full-name" placeholder="John Doe">
+        
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="example@email.com">
+        <span class="error-msg error-email">
+          <svg width="16" height="16" fill="none"><path stroke="currentColor" d="M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8Z"/><path fill="currentColor" d="M8 10.5V7.6M8 5.6v-.1"/></svg>
+          Please enter a valid email address.
+        </span>
+
+        <label for="github">GitHub Username</label>
+        <input type="text" id="github" placeholder="@yourusername">
+        
+        <button type="submit" id="generate-btn">Generate Ticket</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="attribution">
+  <a href="/index.html">Back to home page</a>. 
+    Coded by <a href="#">Yashaswini Mudragadda</a>.
+  </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const uploadDefault = document.getElementById('upload-default');
+    const uploadPreview = document.getElementById('upload-preview');
+    const avatarPreview = document.getElementById('avatar-preview');
+    const ticketForm = document.getElementById('ticket-form');
+    const mainContent = document.getElementById('main-content');
+    
+    // Select the info and error elements once here
+    const uploadInfo = document.getElementById('upload-info'); 
+    const fileError = document.querySelector('.error-file');
+
+    function handleFiles(files) {
+      const file = files[0];
+
+      // Reset states at the start of every upload attempt
+      fileError.classList.remove('show-error');
+      uploadInfo.style.display = 'flex';
+
+      if (!file) return;
+
+      // 1. Check Size
+      if (file.size > 500 * 1024) {
+        fileError.classList.add('show-error');
+        fileError.innerHTML = `<svg width="16" height="16" fill="none"><path stroke="currentColor" d="M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8Z"/><path fill="currentColor" d="M8 10.5V7.6M8 5.6v-.1"/></svg> File too large. Please upload under 500KB.`;
+        uploadInfo.style.display = 'none'; 
+        fileInput.value = ''; 
+        return;
+      }
+
+      // 2. Check Type
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          avatarPreview.src = e.target.result;
+          uploadDefault.style.display = 'none';
+          uploadPreview.style.display = 'flex';
+          
+          // SUCCESS: Hide both instructions and errors
+          uploadInfo.style.display = 'none';
+          fileError.classList.remove('show-error');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        fileError.classList.add('show-error');
+        fileError.innerHTML = `<svg width="16" height="16" fill="none"><path stroke="currentColor" d="M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8Z"/><path fill="currentColor" d="M8 10.5V7.6M8 5.6v-.1"/></svg> Please upload a valid image (JPG/PNG).`;
+        uploadInfo.style.display = 'none';
+        fileInput.value = '';
+      }
+    }
+
+    // CLICK & CHANGE listeners
+    dropZone.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    // DRAG & DROP listeners
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(name => {
+      dropZone.addEventListener(name, (e) => { e.preventDefault(); e.stopPropagation(); });
+    });
+
+    dropZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+
+    // REMOVE BUTTON logic
+    document.getElementById('remove-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.value = '';
+      avatarPreview.src = '';
+      uploadDefault.style.display = 'flex';
+      uploadPreview.style.display = 'none';
+      
+      // CRITICAL: Bring instructions back and hide errors when removing
+      uploadInfo.style.display = 'flex';
+      fileError.classList.remove('show-error');
+    });
+
+    // SUBMIT logic
+    ticketForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('full-name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const github = document.getElementById('github').value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      let isValid = true;
+
+      // Reset email error state
+      document.getElementById('email').classList.remove('input-error');
+      document.querySelector('.error-email').classList.remove('show-error');
+
+      if (!avatarPreview.src || avatarPreview.src === window.location.href || avatarPreview.src === "") {
+        fileError.classList.add('show-error');
+        uploadInfo.style.display = 'none';
+        isValid = false;
+      }
+
+      if (!emailPattern.test(email)) {
+        document.querySelector('.error-email').classList.add('show-error');
+        document.getElementById('email').classList.add('input-error');
+        isValid = false;
+      }
+
+      if (isValid && name && github) {
+        // ... (Your existing ticket generation HTML remains the same)
+        mainContent.innerHTML = `
+          <div class="ticket-container">
+            <header class="success-header">
+              <img src="assets/images/logo-full.svg" alt="logo">
+              <h1 class="success-title">Congrats, <span class="gradient-text">${name}</span>! Your ticket is ready.</h1>
+              <p class="success-msg">We've emailed your ticket to <span class="highlight-email">${email}</span> and will send updates in the run up to the event.</p>
+            </header>
+            <div class="ticket-wrapper">
+              <div class="ticket-card">
+                <div class="ticket-left">
+                  <img src="assets/images/logo-full.svg" alt="logo" class="inner-logo">
+                  <p class="ticket-event-details">Jan 31, 2025 / Austin, TX</p>
+                  <div class="ticket-user-details">
+                    <img src="${avatarPreview.src}" class="user-avatar">
+                    <div class="user-text">
+                      <h3>${name}</h3>
+                      <div class="user-github">
+                        <img src="assets/images/icon-github.svg">
+                        <span>@${github.replace('@', '')}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ticket-right"><span class="ticket-number">#01609</span></div>
+              </div>
+            </div>
+          </div>`;
+          window.scrollTo(0,0);
+      }
+    });
+  });
+</script>
+</body>
+</html>
